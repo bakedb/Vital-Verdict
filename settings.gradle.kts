@@ -1,1 +1,1 @@
-rootProject.name = "Vital Verdict"
+rootProject.name = "VitalVerdict"

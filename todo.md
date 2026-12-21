@@ -1,0 +1,4 @@
+- Change default name colors
+- Turn off locator bar by default
+- Rename teams for tab list order
+- Pause function
