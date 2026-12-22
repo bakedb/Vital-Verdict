@@ -12,6 +12,9 @@ max-health: 60
 # Turn on keep inventory when the game starts? Default value is 1
 keep-inventory: 1
 
+# Turn on the locator bar? Default value is 0
+locator-bar: 0
+
 # Set the life count that the following name colors trigger at. Default is 4, 3, 2, and 1.
 colors:
   dark_green: 4 # Triggers at greater than or equal to this number

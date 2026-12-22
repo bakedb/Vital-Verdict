@@ -11,3 +11,6 @@ permissions:
   vitalverdict.vv.use:
     description: Allows use of /vv
     default: op
+  vitalverdict.lives.use:
+    description: Allows use of /lives
+    default: not op

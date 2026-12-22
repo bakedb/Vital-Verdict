@@ -30,6 +30,7 @@ public final class VitalVerdict extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new DeathListener(), this);
         this.saveDefaultConfig();
         registerCommand("vv", new VVCommand());
+        registerCommand("lives", new VVLivesCommand());
     }
 
     public static VitalVerdict getInstance() {
@@ -120,7 +121,6 @@ public final class VitalVerdict extends JavaPlugin {
                     Bukkit.broadcast(Component.text(VitalVerdict.getInstance().getConfig().getString("half-interval-message", "15 minutes remain until judgment.")));
                 }, 20L * interval);
             }
-
         }
         public static void minusOneMinute(int interval) {
             if (VitalVerdict.getInstance().getConfig().getInt("one-minute-warning") == 1) {
@@ -205,6 +205,11 @@ public final class VitalVerdict extends JavaPlugin {
             world.setGameRule(GameRules.NATURAL_HEALTH_REGENERATION, false);
             if (VitalVerdict.getInstance().getConfig().getInt("keep-inventory") == 1) {
                 world.setGameRule(GameRules.KEEP_INVENTORY, true);
+            }
+            if (VitalVerdict.getInstance().getConfig().getInt("locator-bar") == 0) {
+                world.setGameRule(GameRules.LOCATOR_BAR, false);
+            } else {
+                world.setGameRule(GameRules.LOCATOR_BAR, true);
             }
         }
 

@@ -2,3 +2,4 @@
 - Turn off locator bar by default
 - Rename teams for tab list order
 - Pause function
+- Random damage events
