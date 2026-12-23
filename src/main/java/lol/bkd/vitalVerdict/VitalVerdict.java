@@ -184,7 +184,12 @@ public final class VitalVerdict extends JavaPlugin {
                 Sound judgedSound = Sound.sound(Key.key("entity.warden.death"), Sound.Source.MASTER, 1F, 1F);
                 judged.playSound(judgedSound);
                 Bukkit.getScheduler().runTaskLater(VitalVerdict.getInstance(), () -> {
-                    if (!(judged.isDead()) && judged.isOnline()) judged.setHealth(0);
+                    if (!(judged.isDead()) && judged.isOnline()) {
+                        judged.setHealth(0);
+                        if (VitalVerdict.getLives(judged) == 0) {
+                            VitalVerdict.onFinalDeath(judged);
+                        }
+                    }
                 }, 100L);
                 for (Player i : Bukkit.getOnlinePlayers()) {
                     if (i.equals(judged)) continue;
