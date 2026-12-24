@@ -18,11 +18,19 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
 public final class VitalVerdict extends JavaPlugin {
     private static VitalVerdict instance;
+
+    private static boolean running = false;
+    private static boolean paused = false;
+    private static int remainingSeconds = 0;
+    private static BukkitTask timerTask = null;
+    private static boolean halfWarned = false;
+    private static boolean oneMinWarned = false;
 
     @Override
     public void onEnable() {
@@ -33,9 +41,17 @@ public final class VitalVerdict extends JavaPlugin {
         registerCommand("lives", new VVLivesCommand());
     }
 
+    @Override
+    public void onDisable() {
+        stopGame();
+        confirmExpiry = 0;
+        instance = null;
+    }
+
     public static VitalVerdict getInstance() {
         return instance;
     }
+
 
     public static int getLives(Player player) {
         NamespacedKey lives = new NamespacedKey(VitalVerdict.getInstance(), "lives");
@@ -109,56 +125,102 @@ public final class VitalVerdict extends JavaPlugin {
 
     public static class judgementTimer {
         public static void startTimer() {
-            int time = VitalVerdict.getInstance().getConfig().getInt("interval");
-            if (time < 60) time = 1800;
-            firstHalf(time / 2);
-            minusOneMinute(time - 60);
-            fullTimer(time);
+            stopTimerTask();
+            int time = remainingSecondsFor(VitalVerdict.getInstance().getConfig().getInt("interval"));
+            remainingSeconds = time;
+            halfWarned = oneMinWarned = false;
+            running = true;
+            paused = false;
+            scheduleCountdown(time);
         }
-        public static void firstHalf(int interval) {
-            if (VitalVerdict.getInstance().getConfig().getInt("half-interval-warning") == 1) {
-                Bukkit.getScheduler().runTaskLater(VitalVerdict.getInstance(), () -> {
-                    Bukkit.broadcast(Component.text(VitalVerdict.getInstance().getConfig().getString("half-interval-message", "15 minutes remain until judgment.")));
-                }, 20L * interval);
+
+        public static void scheduleCountdown(int seconds) {
+            stopTimerTask();
+            remainingSeconds = seconds;
+            timerTask = Bukkit.getScheduler().runTaskTimer(getInstance(), () -> {
+                remainingSeconds--;
+                int half = remainingSecondsFor(getInstance().getConfig().getInt("interval")) / 2;
+                if (!halfWarned && remainingSeconds <= half) {
+                    if (VitalVerdict.getInstance().getConfig().getInt("half-interval-warning") == 1) Bukkit.broadcast(Component.text(VitalVerdict.getInstance().getConfig().getString("half-interval-message", "15 minutes remain until judgment.")));
+                    halfWarned = true;
+                }
+                if (!oneMinWarned && remainingSeconds <= 60) {
+                    if (VitalVerdict.getInstance().getConfig().getInt("one-minute-warning") == 1) Bukkit.broadcast(Component.text(VitalVerdict.getInstance().getConfig().getString("one-minute-message", "1 minute remains until judgment.")));
+                    oneMinWarned = true;
+                }
+                if (remainingSeconds <= 0) {
+                    stopTimerTask();
+                    judgementHandler.triggerJudgement();
+                }
+            }, 20L, 20L);
+        }
+
+        public static void stopTimerTask() {
+            if (timerTask != null) {
+                timerTask.cancel();
+                timerTask = null;
             }
         }
-        public static void minusOneMinute(int interval) {
-            if (VitalVerdict.getInstance().getConfig().getInt("one-minute-warning") == 1) {
-                Bukkit.getScheduler().runTaskLater(VitalVerdict.getInstance(), () -> {
-                    Bukkit.broadcast(Component.text(VitalVerdict.getInstance().getConfig().getString("one-minute-message", "1 minute remains until judgment.")));
-                }, 20L * interval);
+
+        public static int remainingSecondsFor(int interval) {
+            return interval < 60 ? 1800 : interval;
+        }
+
+        public static void pauseGame(CommandSender sender) {
+            if (!running || paused || timerTask == null) {
+                sender.sendMessage(Component.text("The timer is not currently running!", NamedTextColor.RED));
+                return;
             }
+            stopTimerTask();
+            paused = true;
+            Bukkit.broadcast(Component.text("The game has been paused.", NamedTextColor.YELLOW));
         }
-        public static void fullTimer(int interval) {
-            Bukkit.getScheduler().runTaskLater(VitalVerdict.getInstance(), () -> {
-                judgementHandler.triggerJudgement();
-            }, 20L * interval);
+
+        public static void resumeGame(CommandSender sender) {
+            if (!paused) {
+                sender.sendMessage(Component.text("The timer is not paused!", NamedTextColor.RED));
+                return;
+            }
+            paused = false;
+            scheduleCountdown(remainingSeconds);
+            Bukkit.broadcast(Component.text("The game has been resumed.", NamedTextColor.GREEN));
         }
+    }
+
+
+
+    public static Audience getOnlineAudience() {
+        Audience target = Audience.audience(Bukkit.getOnlinePlayers());
+        return target;
     }
 
     public static class judgementHandler {
         public static void triggerJudgement() {
-            Audience target = Audience.audience(Bukkit.getOnlinePlayers());
+            Audience target = getOnlineAudience();
             final Title title3 = Title.title(Component.text("3", NamedTextColor.GREEN), Component.empty());
 
             target.showTitle(title3);
             Sound sound3 = Sound.sound(Key.key("block.end_portal_frame.fill"), Sound.Source.MASTER, 1F, 1F);
             target.playSound(sound3);
 
+            target = getOnlineAudience();
             final Title title2 = Title.title(Component.text("2", NamedTextColor.YELLOW), Component.empty());
 
+            Audience finalTarget2 = target;
             Bukkit.getScheduler().runTaskLater(VitalVerdict.getInstance(), () -> {
-                target.showTitle(title2);
+                finalTarget2.showTitle(title2);
                 Sound sound2 = Sound.sound(Key.key("block.end_portal_frame.fill"), Sound.Source.MASTER, 1F, 1F);
-                target.playSound(sound2);
+                finalTarget2.playSound(sound2);
             }, 60L);
 
+            target = getOnlineAudience();
             final Title title1 = Title.title(Component.text("1", NamedTextColor.RED), Component.empty());
 
+            Audience finalTarget1 = target;
             Bukkit.getScheduler().runTaskLater(VitalVerdict.getInstance(), () -> {
-                target.showTitle(title1);
+                finalTarget1.showTitle(title1);
                 Sound sound1 = Sound.sound(Key.key("block.end_portal_frame.fill"), Sound.Source.MASTER, 1F, 1F);
-                target.playSound(sound1);
+                finalTarget1.playSound(sound1);
             }, 120L);
 
             Bukkit.getScheduler().runTaskLater(VitalVerdict.getInstance(), () -> {
@@ -198,10 +260,10 @@ public final class VitalVerdict extends JavaPlugin {
                     Sound notJudgedSound = Sound.sound(Key.key("entity.player.levelup"), Sound.Source.MASTER, 1F, 1F);
                     i.playSound(notJudgedSound);
                 }
-
-                VitalVerdict.judgementTimer.startTimer();
                 // TODO: break up tied results by killing the player with the highest life count first
             }
+
+            VitalVerdict.judgementTimer.startTimer();
         }
     }
 
@@ -210,6 +272,8 @@ public final class VitalVerdict extends JavaPlugin {
             world.setGameRule(GameRules.NATURAL_HEALTH_REGENERATION, false);
             if (VitalVerdict.getInstance().getConfig().getInt("keep-inventory") == 1) {
                 world.setGameRule(GameRules.KEEP_INVENTORY, true);
+            } else {
+                world.setGameRule(GameRules.KEEP_INVENTORY, false);
             }
             if (VitalVerdict.getInstance().getConfig().getInt("locator-bar") == 0) {
                 world.setGameRule(GameRules.LOCATOR_BAR, false);
@@ -237,7 +301,7 @@ public final class VitalVerdict extends JavaPlugin {
 
         sender.sendMessage(Component.text("This will reset everyone's lives and start the game.", NamedTextColor.RED));
         sender.sendMessage(Component.text("[Click to confirm]").clickEvent(ClickEvent.runCommand("/vv confirm")));
-        sender.sendMessage(Component.text("[If you just want to start the timer again, click here]").clickEvent(ClickEvent.runCommand("/vv boot_timer")));
+        sender.sendMessage(Component.text("[If you just want to start the timer again after a restart, click here]").clickEvent(ClickEvent.runCommand("/vv boot_timer")));
     }
 
     public static boolean confirmationCheck() {
@@ -248,5 +312,11 @@ public final class VitalVerdict extends JavaPlugin {
 
     public static void stopGame() {
         Bukkit.getScheduler().cancelTasks(getInstance());
+        judgementTimer.stopTimerTask();
+        running = false;
+        paused = false;
+        remainingSeconds = 0;
+        halfWarned = false;
+        oneMinWarned = false;
     }
 }

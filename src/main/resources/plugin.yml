@@ -13,4 +13,4 @@ permissions:
     default: op
   vitalverdict.lives.use:
     description: Allows use of /lives
-    default: not op
+    default: true

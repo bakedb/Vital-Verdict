@@ -22,8 +22,8 @@ colors:
   yellow: 2
   red: 1
 
-# Time (in seconds) between each judgment period. Cannot be less than a minute, or else it will reset to default. An interval higher than 2 minutes is highly recommended. Default is 1800
-interval: 1800
+# Time (in seconds) between each judgment period. Cannot be less than a minute, or else it will reset to default. An interval higher than 2 minutes is highly recommended. Default is 600
+interval: 600
 
 # Give a one-minute warning? Default value is 1
 one-minute-warning: 1
@@ -34,5 +34,5 @@ one-minute-message: "1 minute remains until judgment."
 # Give a warning when half of the interval has passed? Default value is 1
 half-interval-warning: 1
 
-# What should the half interval warning message be? Default value is "15 minutes remain until judgment."
-half-interval-message: "15 minutes remain until judgment."
+# What should the half interval warning message be? Default value is "5 minutes remain until judgment."
+half-interval-message: "5 minutes remain until judgment."

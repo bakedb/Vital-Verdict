@@ -12,7 +12,7 @@ import java.util.Collection;
 import java.util.List;
 
 public class VVCommand implements BasicCommand {
-    private static final List<String> SUBCOMMANDS = List.of("start", "set", "refresh", "stop");
+    private static final List<String> SUBCOMMANDS = List.of("start", "set", "refresh", "stop", "pause", "resume"); // confirm and boot_timer are supposed to be hidden
 
     @Override
     public void execute(final CommandSourceStack source, final String[] args) {
@@ -100,12 +100,26 @@ public class VVCommand implements BasicCommand {
                 VitalVerdict.stopGame();
                 sender.sendRichMessage("<yellow>Game stopped.");
             }
+            case "pause" -> {
+                if (args.length > 1) {
+                    sender.sendRichMessage("<red>Unrecognized parameters provided.");
+                    return;
+                }
+                VitalVerdict.judgementTimer.pauseGame(sender);
+            }
+            case "resume" -> {
+                if (args.length > 1) {
+                    sender.sendRichMessage("<red>Unrecognized parameters provided.");
+                    return;
+                }
+                VitalVerdict.judgementTimer.resumeGame(sender);
+            }
             default -> sendUsage(sender);
         }
     }
 
     private void sendUsage(CommandSender sender) {
-        sender.sendMessage(Component.text("Usage: /vv <start|refresh|stop|set <player> <lives>>", NamedTextColor.RED));
+        sender.sendMessage(Component.text("Usage: /vv <start|refresh|stop|pause|resume|set <player> <lives>>", NamedTextColor.RED));
     }
 
     // method partially from https://docs.papermc.io/paper/dev/command-api/misc/basic-command/#adding-suggestions

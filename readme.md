@@ -7,14 +7,18 @@ Natural regeneration is turned off, so the only way to regenerate is through Gol
 
 Every player also has a boosted max health (60 HP or 30 hearts by default).
 
-There is a timer with a set interval (30 minutes by default). Every time the timer elapses, the player with the lowest current health is immediately killed.
+There is a timer with a set interval (10 minutes by default). Every time the timer elapses, the player with the lowest current health is immediately killed.
 
 Once you lose your last life, you are out and are put into spectator.
 
 # Starting the Game
 To start the game, run `/vv start`. This will reset everything and set up gamerules and attributes.
 
-To stop the game, run `/vv stop`. Do not use this as a pause function. The best way to pause is to stop the server.
+To pause and unpause the game, use `/vv pause` and `/vv unpause`. Note that the timer will start over on a server restart.
+
+After a server restart, use `/vv boot_timer` or the second option in `/vv start` to start a new timer.
+
+To stop the game, run `/vv stop`. Do not use this as a pause function.
 
 Players can use `/lives` to see the amount of lives they have left.
 
