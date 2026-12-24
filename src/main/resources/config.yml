@@ -1,7 +1,7 @@
 # Vital Verdict Configuration
 
 # Do not change this value unless you know what you are doing.
-config-version: 1
+config-version: 2
 
 # The number of lives each player starts with. Default is 6.
 lives: 6

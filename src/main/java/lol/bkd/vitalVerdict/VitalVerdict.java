@@ -226,7 +226,7 @@ public final class VitalVerdict extends JavaPlugin {
         for (Player i : Bukkit.getOnlinePlayers()) {
             i.setHealth(i.getAttribute(Attribute.MAX_HEALTH).getValue());
         }
-        Bukkit.broadcast(Component.text("Starting...", NamedTextColor.AQUA));
+        Bukkit.broadcast(Component.text("Starting!", NamedTextColor.AQUA));
         judgementTimer.startTimer();
     }
 
@@ -237,6 +237,7 @@ public final class VitalVerdict extends JavaPlugin {
 
         sender.sendMessage(Component.text("This will reset everyone's lives and start the game.", NamedTextColor.RED));
         sender.sendMessage(Component.text("[Click to confirm]").clickEvent(ClickEvent.runCommand("/vv confirm")));
+        sender.sendMessage(Component.text("[If you just want to start the timer again, click here]").clickEvent(ClickEvent.runCommand("/vv boot_timer")));
     }
 
     public static boolean confirmationCheck() {

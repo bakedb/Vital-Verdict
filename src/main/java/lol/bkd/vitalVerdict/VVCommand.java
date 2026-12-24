@@ -85,6 +85,13 @@ public class VVCommand implements BasicCommand {
                 }
                 VitalVerdict.resetGame();
             }
+            case "boot_timer" -> {
+                if (args.length > 1) {
+                    sender.sendRichMessage("<red>Unrecognized parameters provided.");
+                    return;
+                }
+                VitalVerdict.judgementTimer.startTimer();
+            }
             case "stop" -> {
                 if (args.length > 1) {
                     sender.sendRichMessage("<red>Unrecognized parameters provided.");
